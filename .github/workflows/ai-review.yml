@@ -123,6 +123,14 @@ jobs:
                        | select(.type == "result")
                        | (.result // .error // "결과 메시지 없음") | tostring' "$EXEC_FILE" | head -c 500)
           echo "::error title=Claude 리뷰 실패 원인::${MSG//$'\n'/ }"
+          # 진단용 메타데이터(HTTP 상태·오류 유형·출처). 본문·키는 들어 있지 않다.
+          jq -c '(if type == "array" then .[] else . end)
+                 | select(.type == "result")
+                 | {api_error_status, api_error_type, api_error_origin, terminal_reason,
+                    service_tier: .usage.service_tier, fallback_credit: .usage.fallback_credit}' "$EXEC_FILE" | head -c 500
+          jq -c '(if type == "array" then .[] else . end)
+                 | select(.type == "system" and .subtype == "init")
+                 | {model, apiKeySource, claude_code_version}' "$EXEC_FILE" | head -c 300
 
   gemini:
     name: Gemini review

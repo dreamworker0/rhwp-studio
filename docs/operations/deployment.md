@@ -58,7 +58,7 @@ firebase deploy --only functions
 필요 조건:
 
 - `firebase login` 된 계정 (프로젝트 배포 권한)
-- Node 22 (`functions/package.json` 의 `engines.node`)
+- Node 24 (`functions/package.json` 의 `engines.node`)
 - **`functions/.env` 존재** — 아래 "시크릿·환경변수" 참고
 
 특정 PC 에 묶인 것은 아니다. 위 조건만 갖추면 어느 컴퓨터에서든 된다. 다만 **클라우드 세션에서는 불가능**하다(아래 환경 표).

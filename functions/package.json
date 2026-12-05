@@ -3,7 +3,7 @@
   "description": "Drive OAuth 백엔드 (authorization code + refresh token)",
   "type": "commonjs",
   "engines": {
-    "node": "22"
+    "node": "24"
   },
   "main": "index.js",
   "dependencies": {

@@ -469,7 +469,7 @@ Drive 파일 로드 ──→ startAutoSave()
 
 ```json
 {
-  "functions": { "source": "functions", "runtime": "nodejs22" },
+  "functions": { "source": "functions", "runtime": "nodejs24" },
   "firestore": { "rules": "firestore.rules" },
   "hosting": {
     "public": "dist",

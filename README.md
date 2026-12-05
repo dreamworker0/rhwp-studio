@@ -27,6 +27,8 @@
 
 ## 🚀 빠른 시작
 
+Node.js **24**가 필요합니다. 루트의 `.node-version`을 [fnm](https://github.com/Schniz/fnm)(`--use-on-cd`)이 읽어 자동으로 전환합니다.
+
 ```bash
 # 의존성 설치
 npm install

@@ -151,6 +151,10 @@ jobs:
         if: env.HAS_KEY == 'true'
         id: gemini
         uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0.1.22
+        env:
+          # 헤드리스 실행은 작업 폴더를 신뢰하지 않으면 바로 실패한다("not running in a trusted directory").
+          # 같은 저장소 PR 만 도는 잡이고 .gemini/ 에는 settings.json 없이 규칙 문서만 있어 신뢰해도 된다.
+          GEMINI_CLI_TRUST_WORKSPACE: 'true'
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           gemini_model: ${{ vars.GEMINI_MODEL }}

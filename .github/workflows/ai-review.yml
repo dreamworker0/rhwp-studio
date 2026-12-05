@@ -11,7 +11,9 @@ name: AI review (PR)
 #   gh label create ai-review     --repo dreamworker0/rhwp-studio --color 1D76DB --description "Gemini 재리뷰 요청"
 #
 # 필요한 저장소 Secrets (Settings → Secrets and variables → Actions):
-#   - ANTHROPIC_API_KEY : Claude 리뷰 잡이 사용
+#   - CLAUDE_CODE_OAUTH_TOKEN : Claude 리뷰 잡이 사용(`claude setup-token` 으로 발급한 구독 토큰)
+#       조직 API 키(ANTHROPIC_API_KEY)는 쓰지 않는다 — 후불 결제 조직의 키는 GitHub 액션 경로에서
+#       'Credit balance is too low'(400)로 거절됐다(CLI·SDK 직접 호출은 정상). 2026-12-05 확인.
 #   - GEMINI_API_KEY    : Gemini 리뷰 잡이 사용
 #   키가 등록되지 않은 쪽 잡은 실패하지 않고 "건너뜀"으로 끝난다.
 # 선택 Variables (같은 화면의 Variables 탭):
@@ -65,11 +67,11 @@ jobs:
       contents: read
       pull-requests: write
     env:
-      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+      HAS_KEY: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
     steps:
-      - name: Skip notice (ANTHROPIC_API_KEY 미등록)
+      - name: Skip notice (CLAUDE_CODE_OAUTH_TOKEN 미등록)
         if: env.HAS_KEY != 'true'
-        run: echo "::notice::ANTHROPIC_API_KEY 시크릿이 없어 Claude 리뷰를 건너뜁니다."
+        run: echo "::notice::CLAUDE_CODE_OAUTH_TOKEN 시크릿이 없어 Claude 리뷰를 건너뜁니다."
 
       - name: Checkout
         if: env.HAS_KEY == 'true'
@@ -82,7 +84,7 @@ jobs:
         id: claude
         uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1.0.295
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Claude GitHub App 설치 없이 워크플로 토큰으로 코멘트한다(잡 권한 범위로 제한·잡 종료 시 만료).
           github_token: ${{ github.token }}
           prompt: |

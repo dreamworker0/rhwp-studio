@@ -79,6 +79,7 @@ jobs:
 
       - name: Claude review
         if: env.HAS_KEY == 'true'
+        id: claude
         uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1.0.295
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -106,6 +107,22 @@ jobs:
           claude_args: |
             --model ${{ vars.CLAUDE_MODEL || 'claude-sonnet-5-5' }}
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+
+      # 액션은 퍼블릭 레포에서 전체 출력을 숨기므로(show_full_output 은 켜지 말 것 — 로그가 공개된다)
+      # 실패했을 때 결과 메시지 한 줄(예: 크레딧 부족, 잘못된 키)만 꺼내 보여 준다.
+      - name: Show Claude error (실패 시)
+        if: failure() && env.HAS_KEY == 'true'
+        env:
+          EXEC_FILE: ${{ steps.claude.outputs.execution_file || format('{0}/claude-execution-output.json', runner.temp) }}
+        run: |
+          if [ ! -f "$EXEC_FILE" ]; then
+            echo "::warning::실행 결과 파일이 없습니다: $EXEC_FILE"
+            exit 0
+          fi
+          MSG=$(jq -r '(if type == "array" then .[] else . end)
+                       | select(.type == "result")
+                       | (.result // .error // "결과 메시지 없음") | tostring' "$EXEC_FILE" | head -c 500)
+          echo "::error title=Claude 리뷰 실패 원인::${MSG//$'\n'/ }"
 
   gemini:
     name: Gemini review

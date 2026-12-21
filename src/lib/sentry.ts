@@ -53,6 +53,12 @@ export function initSentry(): void {
     // 쿠키·IP·헤더 등 PII 미수집
     sendDefaultPii: false,
 
+    // 우리 코드가 아닌 곳(확장 프로그램 등 페이지에 주입된 스크립트)에서 나는 소음.
+    // - "Junk found after end of compressed data.": Chrome DecompressionStream 오류 문구.
+    //   앱·에디터·gtag.js 어디에도 (De)CompressionStream 사용이 없고, 스택 없는
+    //   unhandledrejection 으로만 들어왔다(2026-12-21, 이벤트 2b3e2b92…).
+    ignoreErrors: [/Junk found after end of compressed data/],
+
     // 전송 직전 민감값 스크러빙
     beforeSend(event) {
       if (event.request?.url) {
